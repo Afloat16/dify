@@ -24,6 +24,7 @@ describe('ChatClient', () => {
         response_mode: 'blocking',
         files: undefined,
       },
+      unboundedBodyStringFields: ['query'],
     })
   })
 
@@ -47,6 +48,7 @@ describe('ChatClient', () => {
         user: 'user',
         response_mode: 'streaming',
       },
+      unboundedBodyStringFields: ['query'],
     })
   })
 

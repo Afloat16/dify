@@ -44,7 +44,7 @@ export class ChatClient extends DifyClient {
       payload = inputOrRequest as ChatMessageRequest
       shouldStream = payload.response_mode === 'streaming'
     } else {
-      ensureNonEmptyString(query, 'query')
+      ensureNonEmptyString(query, 'query', Infinity)
       ensureNonEmptyString(user, 'user')
       payload = {
         inputs: inputOrRequest,
@@ -59,13 +59,14 @@ export class ChatClient extends DifyClient {
     }
 
     ensureNonEmptyString(payload.user, 'user')
-    ensureNonEmptyString(payload.query, 'query')
+    ensureNonEmptyString(payload.query, 'query', Infinity)
 
     if (shouldStream) {
       return this.http.requestStream<ChatMessageResponse>({
         method: 'POST',
         path: '/chat-messages',
         data: payload,
+        unboundedBodyStringFields: ['query'],
       })
     }
 
@@ -73,6 +74,7 @@ export class ChatClient extends DifyClient {
       method: 'POST',
       path: '/chat-messages',
       data: payload,
+      unboundedBodyStringFields: ['query'],
     })
   }
 
