@@ -2,6 +2,7 @@ import { Buffer } from 'node:buffer'
 import { createServer } from 'node:http'
 import { afterAll, beforeAll, describe, expect, it } from 'vite-plus/test'
 import { ChatClient } from '../src/client/chat'
+import type { AnnotationCreateRequest } from '../src/types/annotation'
 
 describe('API text fields', () => {
   const requests: Array<{ path: string; method: string; body: string }> = []
@@ -91,5 +92,31 @@ describe('API text fields', () => {
       'maximum length',
     )
     expect(requests).toHaveLength(before)
+  })
+
+  const annotationActions = [
+    {
+      name: 'creating',
+      path: '/apps/annotations',
+      method: 'POST',
+      run: (request: AnnotationCreateRequest) => chat.createAnnotation(request),
+    },
+    {
+      name: 'updating',
+      path: '/apps/annotations/annotation-1',
+      method: 'PUT',
+      run: (request: AnnotationCreateRequest) => chat.updateAnnotation('annotation-1', request),
+    },
+  ]
+
+  describe.each(annotationActions)('$name an annotation', ({ path, method, run }) => {
+    it.each(['question', 'answer'] as const)('sends a long %s without truncating it', async (field) => {
+      const payload = { question: 'question', answer: 'answer', [field]: '长'.repeat(10001) }
+      const response = await run(payload)
+
+      expect(response.status).toBe(200)
+      expect(requests.at(-1)).toMatchObject({ path, method })
+      expect(JSON.parse(requests.at(-1)!.body)).toEqual(payload)
+    })
   })
 })

@@ -329,12 +329,13 @@ export class ChatClient extends DifyClient {
   }
 
   createAnnotation(request: AnnotationCreateRequest): Promise<DifyResponse<AnnotationResponse>> {
-    ensureNonEmptyString(request.question, 'question')
-    ensureNonEmptyString(request.answer, 'answer')
+    ensureNonEmptyString(request.question, 'question', Infinity)
+    ensureNonEmptyString(request.answer, 'answer', Infinity)
     return this.http.request({
       method: 'POST',
       path: '/apps/annotations',
       data: request,
+      unboundedBodyStringFields: ['question', 'answer'],
     })
   }
 
@@ -343,12 +344,13 @@ export class ChatClient extends DifyClient {
     request: AnnotationCreateRequest,
   ): Promise<DifyResponse<AnnotationResponse>> {
     ensureNonEmptyString(annotationId, 'annotationId')
-    ensureNonEmptyString(request.question, 'question')
-    ensureNonEmptyString(request.answer, 'answer')
+    ensureNonEmptyString(request.question, 'question', Infinity)
+    ensureNonEmptyString(request.answer, 'answer', Infinity)
     return this.http.request({
       method: 'PUT',
       path: `/apps/annotations/${annotationId}`,
       data: request,
+      unboundedBodyStringFields: ['question', 'answer'],
     })
   }
 
