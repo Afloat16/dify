@@ -129,6 +129,10 @@ spelling goes unnoticed (DIFY-SEC-02). An undocumented operation is used by gues
   a response model stricter than the data it serialises.
 - `56b627899eb` — a generated operation description changed from a generic sentence to what the
   operation does, because the handler gained a docstring.
+- `949e5c284ea` fix(nodejs-client): allow long knowledge document text (#44679) — generic SDK
+  validation rejected text accepted by the endpoint model. The same contract applies to
+  `ChatRequestPayload.query`, `AnnotationCreatePayload.question` / `answer`, and
+  `TextToAudioPayload.text`; both method and transport validation must preserve their text.
 
 **Test case.** `uv run --project api --dev python api/dev/lint_response_contracts.py
 --fail-on-mismatch` (CI "Run Response Contract Linter");
@@ -136,7 +140,9 @@ spelling goes unnoticed (DIFY-SEC-02). An undocumented operation is used by gues
 `test_the_advertised_schema_is_the_one_derived_from_the_arguments_model`,
 `test_every_advertised_tool_has_a_handler_and_no_handler_is_unadvertised`;
 `api/tests/unit_tests/controllers/console/knowledge_fs/test_tidy.py` ›
-`test_the_endpoint_table_covers_every_tidy_route`.
+`test_the_endpoint_table_covers_every_tidy_route`;
+`sdks/nodejs-client/tests/long-text.integration.test.ts` verifies exact text preservation through
+real HTTP requests, both overloads and response modes, and retained identifier limits.
 
 ### DIFY-EXT-05 — Generated and pinned artefacts change in the same commit as their source, by their generator
 

@@ -1,21 +1,23 @@
+import type { AnnotationCreateRequest } from '../src/types/annotation'
 import { Buffer } from 'node:buffer'
 import { createServer } from 'node:http'
+import { buffer } from 'node:stream/consumers'
 import { afterAll, beforeAll, describe, expect, it } from 'vite-plus/test'
+import { DifyClient } from '../src/client/base'
 import { ChatClient } from '../src/client/chat'
-import type { AnnotationCreateRequest } from '../src/types/annotation'
+import { isRecord } from '../src/internal/type-guards'
 
 describe('API text fields', () => {
   const requests: Array<{ path: string; method: string; body: string }> = []
   const server = createServer((req, res) => {
     void (async () => {
-      const chunks: Buffer[] = []
-      for await (const chunk of req) {
-        chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk))
-      }
-      const body = Buffer.concat(chunks).toString('utf8')
+      const body = (await buffer(req)).toString('utf8')
       requests.push({ path: req.url ?? '', method: req.method ?? '', body })
-      const payload: Record<string, unknown> = JSON.parse(body)
-      if (payload.response_mode === 'streaming') {
+      const payload: unknown = JSON.parse(body)
+      if (req.url === '/text-to-audio') {
+        res.writeHead(200, { 'content-type': 'audio/mpeg' })
+        res.end(Buffer.from([1, 2, 3]))
+      } else if (isRecord(payload) && payload.response_mode === 'streaming') {
         res.writeHead(200, { 'content-type': 'text/event-stream' })
         res.end('data: {"answer":"accepted"}\n\n')
       } else {
@@ -57,11 +59,8 @@ describe('API text fields', () => {
         user: 'reader',
         response_mode: responseMode,
       })
-      if ('toText' in response) {
-        expect(await response.toText()).toBe('accepted')
-      } else {
-        expect(response.data.answer).toBe('accepted')
-      }
+      const answer = 'toText' in response ? await response.toText() : response.data.answer
+      expect(answer).toBe('accepted')
       expect(requests.at(-1)).toMatchObject({ path: '/chat-messages', method: 'POST' })
       expect(JSON.parse(requests.at(-1)!.body)).toEqual({
         inputs: { topic: 'preserved' },
@@ -77,20 +76,15 @@ describe('API text fields', () => {
     async (streaming) => {
       const query = 'x'.repeat(10001)
       const response = await chat.createChatMessage({}, query, 'reader', streaming)
-      if ('toText' in response) {
-        expect(await response.toText()).toBe('accepted')
-      } else {
-        expect(response.data.answer).toBe('accepted')
-      }
-      expect(JSON.parse(requests.at(-1)!.body).query).toBe(query)
+      const answer = 'toText' in response ? await response.toText() : response.data.answer
+      expect(answer).toBe('accepted')
+      expect(JSON.parse(requests.at(-1)!.body)).toMatchObject({ query })
     },
   )
 
   it('keeps the length guard for chat user identifiers', () => {
     const before = requests.length
-    expect(() => chat.createChatMessage({}, 'hello', 'u'.repeat(10001))).toThrow(
-      'maximum length',
-    )
+    expect(() => chat.createChatMessage({}, 'hello', 'u'.repeat(10001))).toThrow('maximum length')
     expect(requests).toHaveLength(before)
   })
 
@@ -110,13 +104,46 @@ describe('API text fields', () => {
   ]
 
   describe.each(annotationActions)('$name an annotation', ({ path, method, run }) => {
-    it.each(['question', 'answer'] as const)('sends a long %s without truncating it', async (field) => {
-      const payload = { question: 'question', answer: 'answer', [field]: '长'.repeat(10001) }
-      const response = await run(payload)
+    it.each(['question', 'answer'] as const)(
+      'sends a long %s without truncating it',
+      async (field) => {
+        const payload = { question: 'question', answer: 'answer', [field]: '长'.repeat(10001) }
+        const response = await run(payload)
 
-      expect(response.status).toBe(200)
-      expect(requests.at(-1)).toMatchObject({ path, method })
-      expect(JSON.parse(requests.at(-1)!.body)).toEqual(payload)
-    })
+        expect(response.status).toBe(200)
+        expect(requests.at(-1)).toMatchObject({ path, method })
+        expect(JSON.parse(requests.at(-1)!.body)).toEqual(payload)
+      },
+    )
+  })
+
+  describe.each([false, true])('speech output with streaming=%s', (streaming) => {
+    it.each(['object', 'positional'])(
+      'sends long speech text through the %s overload',
+      async (style) => {
+        const text = 'x'.repeat(10001)
+        const client = new DifyClient(chat.getHttpClient())
+        const response = await (style === 'object'
+          ? client.textToAudio({ text, user: 'reader', streaming })
+          : client.textToAudio(text, 'reader', streaming))
+        const audio = 'toReadable' in response ? await buffer(response.toReadable()) : response.data
+        expect(audio).toEqual(Buffer.from([1, 2, 3]))
+        expect(requests.at(-1)).toMatchObject({ path: '/text-to-audio', method: 'POST' })
+        expect(JSON.parse(requests.at(-1)!.body)).toEqual({ text, user: 'reader', streaming })
+      },
+    )
+  })
+
+  it('keeps the generic length guard for speech voice identifiers', async () => {
+    const client = new DifyClient(chat.getHttpClient())
+    const before = requests.length
+    await expect(
+      client.textToAudio({
+        text: 'x'.repeat(10001),
+        user: 'reader',
+        voice: 'v'.repeat(10001),
+      }),
+    ).rejects.toThrow("Parameter 'voice' exceeds maximum length")
+    expect(requests).toHaveLength(before)
   })
 })

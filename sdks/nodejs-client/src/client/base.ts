@@ -234,7 +234,7 @@ export class DifyClient {
     let payload: TextToAudioRequest
 
     if (typeof textOrRequest === 'string') {
-      ensureNonEmptyString(textOrRequest, 'text')
+      ensureNonEmptyString(textOrRequest, 'text', Infinity)
       ensureNonEmptyString(user, 'user')
       payload = {
         text: textOrRequest,
@@ -248,7 +248,7 @@ export class DifyClient {
       payload = { ...textOrRequest }
       ensureNonEmptyString(payload.user, 'user')
       if (payload.text !== undefined && payload.text !== null) {
-        ensureNonEmptyString(payload.text, 'text')
+        ensureNonEmptyString(payload.text, 'text', Infinity)
       }
       if (payload.message_id !== undefined && payload.message_id !== null) {
         ensureNonEmptyString(payload.message_id, 'messageId')
@@ -264,6 +264,7 @@ export class DifyClient {
         method: 'POST',
         path: '/text-to-audio',
         data: payload,
+        unboundedBodyStringFields: ['text'],
       })
     }
 
@@ -272,6 +273,7 @@ export class DifyClient {
       path: '/text-to-audio',
       data: payload,
       responseType: 'bytes',
+      unboundedBodyStringFields: ['text'],
     })
   }
 }

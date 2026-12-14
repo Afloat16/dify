@@ -150,6 +150,7 @@ describe('DifyClient base', () => {
         message_id: 'msg',
         streaming: true,
       },
+      unboundedBodyStringFields: ['text'],
     })
 
     await dify.textToAudio('hello', 'user', false, 'voice')
@@ -163,6 +164,7 @@ describe('DifyClient base', () => {
         voice: 'voice',
       },
       responseType: 'bytes',
+      unboundedBodyStringFields: ['text'],
     })
   })
 
