@@ -204,6 +204,85 @@ describe('sse parsing', () => {
     expect(events).toEqual([error])
   })
 
+  it.each(['', 'data: {"event":"text_chunk","data":{"text":"partial answer"}}\n\n'])(
+    'toText rejects a failed workflow completion after %j',
+    async (prefix) => {
+      const failure = {
+        event: 'workflow_finished',
+        workflow_run_id: 'run-1',
+        data: { id: 'run-1', status: 'failed', error: 'The model request failed', outputs: null },
+      }
+      const source = new PassThrough()
+      const stream = createSseStream(source, {
+        status: 200,
+        headers: {},
+        requestId: 'req-workflow',
+      })
+      const result = stream.toText()
+      source.end(`${prefix}data: ${JSON.stringify(failure)}\n\n`)
+      try {
+        await expect(result).rejects.toBeInstanceOf(APIError)
+        await expect(result).rejects.toMatchObject({
+          message: failure.data.error,
+          responseBody: failure,
+          requestId: 'req-workflow',
+        })
+        expect(source.destroyed).toBe(true)
+      } finally {
+        source.destroy()
+      }
+    },
+  )
+
+  it.each([undefined, null, '', 123])(
+    'uses a fallback for a failed workflow with error=%j',
+    async (error) => {
+      const failure = {
+        event: 'workflow_finished',
+        data: { status: 'failed', ...(error === undefined ? {} : { error }) },
+      }
+      const stream = createSseStream(Readable.from([`data: ${JSON.stringify(failure)}\n\n`]), {
+        status: 200,
+        headers: {},
+      })
+      await expect(stream.toText()).rejects.toMatchObject({
+        name: 'APIError',
+        message: 'Workflow failed',
+        responseBody: failure,
+      })
+    },
+  )
+
+  it.each(['succeeded', 'partial-succeeded', 'stopped'])(
+    'does not treat a handled node error or %s workflow as a failed run',
+    async (status) => {
+      const events = [
+        { event: 'node_finished', data: { status: 'failed', error: 'Handled by a branch' } },
+        { event: 'text_chunk', data: { text: 'answer' } },
+        { event: 'workflow_finished', data: { status } },
+      ]
+      const source = Readable.from(events.map((event) => `data: ${JSON.stringify(event)}\n\n`))
+      const stream = createSseStream(source, { status: 200, headers: {} })
+      expect(await stream.toText()).toBe('answer')
+    },
+  )
+
+  it('keeps failed workflow completions available to event consumers', async () => {
+    const failure = {
+      event: 'workflow_finished',
+      data: { status: 'failed', error: 'The model request failed' },
+    }
+    const stream = createSseStream(Readable.from([`data: ${JSON.stringify(failure)}\n\n`]), {
+      status: 200,
+      headers: {},
+    })
+    const events = []
+    for await (const event of stream) {
+      events.push(event.data)
+    }
+    expect(events).toEqual([failure])
+  })
+
   it('rejects malformed error metadata without collecting its text', async () => {
     const error = { event: 'error', message: null, status: '429', answer: 'not a success' }
     const stream = createSseStream(Readable.from([`data: ${JSON.stringify(error)}\n\n`]), {

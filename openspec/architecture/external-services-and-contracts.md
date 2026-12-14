@@ -94,6 +94,10 @@ in a localised UI. Free text can be neither translated nor tested.
   `d91182a2748` refactor(web): resolve account, member and contact request errors by code (#47336).
 - `7cfaaa7da79` fix(rag): surface Notion database HTTP errors (#44893) — an upstream failure that
   was swallowed.
+- `dae390d119d` fix(nodejs-client): reject streamed API errors in toText (#44199) — the SDK
+  returned partial or empty text as success after a streamed failure. The same failure-preservation
+  requirement applies to `WorkflowFinishStreamResponse.Data.status = failed`; the workflow task
+  pipeline emits that terminal event without requiring a separate error event.
 - `web/docs/toasts.md` › Errors ("Add a `requestErrors` entry when the backend documents a new
   code").
 
@@ -101,7 +105,10 @@ in a localised UI. Free text can be neither translated nor tested.
 `test_json_remote_replaces_registered_failure_messages_with_safe_bff_copy`;
 `api/tests/unit_tests/controllers/console/knowledge_fs/test_resources.py` ›
 `test_console_settings_conflict_exposes_documented_failure_details`;
-`web/features/new-rag/settings/__tests__/save-error.spec.ts`. Gap: no test fails when a backend
+`web/features/new-rag/settings/__tests__/save-error.spec.ts`;
+`sdks/nodejs-client/src/http/sse.test.ts` verifies failed workflow collection rejects before and
+after partial text, preserves the terminal payload, and leaves nonfailed statuses unchanged.
+Gap: no test fails when a backend
 error code documented in the generated contract has no `requestErrors` entry.
 
 ### DIFY-EXT-04 — The schema a client sees is derived from the model that validates

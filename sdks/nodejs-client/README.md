@@ -100,7 +100,7 @@ Notes:
 - Chat/completion require a stable `user` identifier in the request payload.
 - Pagination cursors for `getConversations`, `getConversationMessages`, and `getConversationVariables` may be omitted, `null`, or `''` to request the first page.
 - For streaming responses, iterate the returned AsyncIterable. Use `stream.toText()` to collect text.
-- `stream.toText()` rejects with `APIError` when Dify sends an `error` event, even if the HTTP status is 200. Iterating the stream directly still yields these events for custom handling.
+- `stream.toText()` rejects with `APIError` when Dify sends an `error` event or a `workflow_finished` event with `data.status: 'failed'`, even if the HTTP status is 200. Iterating the stream directly still yields these events for custom handling.
 
 ## Maintainers
 
