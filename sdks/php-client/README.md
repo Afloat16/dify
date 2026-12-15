@@ -196,6 +196,7 @@ An empty top-level request map becomes `{}`; nested arrays keep their array type
 | `get_document($datasetId, $documentId, $options = [])` | Read document details with metadata projections. |
 | `delete_document($datasetId, $documentId)` | Remove a document and surface archived-document refusal. |
 | `get_document_indexing_status($datasetId, $batch)` | Track asynchronous document indexing batches. |
+| `update_document_status($datasetId, $action, $documentIds)` | Enable disable archive or unarchive document batches. |
 
 Responses are not decoded or reshaped by the SDK. Inspect `getStatusCode()`, response
 headers and `getBody()` directly. Guzzle exceptions retain the service's error response;
@@ -268,6 +269,10 @@ foreach ($progress['data'] as $document) {
 
 Each call reads one snapshot. The application decides when to poll again and when to stop;
 per-document failures remain available in the response.
+
+`update_document_status($datasetId, $action, $documentIds)` accepts `enable`, `disable`,
+`archive`, or `un_archive`. It sends the document IDs as one batch and leaves eligibility
+and authorization checks to the service.
 
 ## License
 

@@ -343,4 +343,9 @@ class KnowledgeBaseClient extends DifyClient {
     public function get_document_indexing_status(string $dataset_id, string $batch) {
         return $this->send_request('GET', $this->knowledge_endpoint(['datasets', $dataset_id, 'documents', $batch, 'indexing-status']));
     }
+
+    /** Enable disable archive or unarchive document batches. */
+    public function update_document_status(string $dataset_id, string $action, array $document_ids) {
+        return $this->send_request('PATCH', $this->knowledge_endpoint(['datasets', $dataset_id, 'documents', 'status', $action]), ['document_ids' => array_values($document_ids)]);
+    }
 }
