@@ -2,7 +2,6 @@
 
 | Scenario | Status | Note |
 | --- | --- | --- |
-| Create a text document | untested | The separate implementation branch will add executable PHP request-boundary coverage. |
 | Update text or rename without inventing an indexing batch | untested | The separate implementation branch will add executable PHP request-boundary coverage. |
 | Create a file document | untested | The separate implementation branch will add executable PHP request-boundary coverage. |
 | Update a file document with an optional replacement | untested | The separate implementation branch will add executable PHP request-boundary coverage. |

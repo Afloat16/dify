@@ -188,6 +188,7 @@ An empty top-level request map becomes `{}`; nested arrays keep their array type
 | `update_dataset($datasetId, $data)` | Update knowledge-base settings without overwriting omitted fields. |
 | `delete_dataset($datasetId)` | Delete a knowledge base and accept empty success responses. |
 | `retrieve($datasetId, $data)` | Retrieve relevant indexed chunks. |
+| `create_document_by_text($datasetId, $data)` | Import text documents with chunking settings. |
 
 Responses are not decoded or reshaped by the SDK. Inspect `getStatusCode()`, response
 headers and `getBody()` directly. Guzzle exceptions retain the service's error response;
@@ -209,6 +210,22 @@ $results = json_decode((string) $knowledge->retrieve($datasetId, [
     'retrieval_model' => ['search_method' => 'keyword_search', 'top_k' => 3],
 ])->getBody(), true);
 ```
+
+### Import document text
+
+```php
+$ingested = json_decode((string) $knowledge->create_document_by_text($datasetId, [
+    'name' => 'Warranty',
+    'text' => 'Our warranty lasts two years.',
+    'indexing_technique' => 'economy',
+    'process_rule' => ['mode' => 'automatic'],
+])->getBody(), true);
+$documentId = $ingested['document']['id'];
+$batch = $ingested['batch'];
+```
+
+Document processing is asynchronous. Keep the returned batch identifier to inspect indexing
+progress. A name-only text update preserves the service's empty batch for a rename.
 
 ## License
 

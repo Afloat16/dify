@@ -267,4 +267,9 @@ class KnowledgeBaseClient extends DifyClient {
     public function retrieve(string $dataset_id, array $data) {
         return $this->send_request('POST', $this->knowledge_endpoint(['datasets', $dataset_id, 'retrieve']), $data);
     }
+
+    /** Import text documents with chunking settings. */
+    public function create_document_by_text(string $dataset_id, array $data) {
+        return $this->send_request('POST', $this->knowledge_endpoint(['datasets', $dataset_id, 'document', 'create-by-text']), $data);
+    }
 }
