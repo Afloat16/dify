@@ -190,6 +190,7 @@ An empty top-level request map becomes `{}`; nested arrays keep their array type
 | `retrieve($datasetId, $data)` | Retrieve relevant indexed chunks. |
 | `create_document_by_text($datasetId, $data)` | Import text documents with chunking settings. |
 | `update_document_by_text($datasetId, $documentId, $data)` | Replace or rename existing text documents. |
+| `create_document_by_file($datasetId, $file, $data = [])` | Import binary documents with multipart configuration. |
 
 Responses are not decoded or reshaped by the SDK. Inspect `getStatusCode()`, response
 headers and `getBody()` directly. Guzzle exceptions retain the service's error response;
@@ -227,6 +228,25 @@ $batch = $ingested['batch'];
 
 Document processing is asynchronous. Keep the returned batch identifier to inspect indexing
 progress. A name-only text update preserves the service's empty batch for a rename.
+
+### Import a local file
+
+```php
+$file = [
+    'tmp_name' => '/path/to/manual.pdf',
+    'name' => 'manual.pdf',
+    'type' => 'application/pdf', // Optional.
+];
+$response = $knowledge->create_document_by_file($datasetId, $file, [
+    'indexing_technique' => 'economy',
+    'process_rule' => ['mode' => 'automatic'],
+]);
+```
+
+Pass a single upload descriptor with `tmp_name` and `name`, as in `$_FILES['file']`.
+The SDK reads the file in binary mode, sends its settings as JSON inside multipart form
+data, and closes the stream it opens on both success and failure. It does not delete the
+caller's file. Settings may be omitted when the service can use the knowledge-base defaults.
 
 ## License
 

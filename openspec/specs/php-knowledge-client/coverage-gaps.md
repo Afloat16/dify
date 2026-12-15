@@ -2,7 +2,6 @@
 
 | Scenario | Status | Note |
 | --- | --- | --- |
-| Create a file document | untested | The separate implementation branch will add executable PHP request-boundary coverage. |
 | Update a file document with an optional replacement | untested | The separate implementation branch will add executable PHP request-boundary coverage. |
 | Page through filtered documents | untested | The separate implementation branch will add executable PHP request-boundary coverage. |
 | Read document details with a metadata projection | untested | The separate implementation branch will add executable PHP request-boundary coverage. |
@@ -14,5 +13,3 @@
 | Read a chunk with its document form | untested | The separate implementation branch will add executable PHP request-boundary coverage. |
 | Edit or disable an existing chunk | untested | The separate implementation branch will add executable PHP request-boundary coverage. |
 | Delete an obsolete chunk | untested | The separate implementation branch will add executable PHP request-boundary coverage. |
-| Release upload files after a refused request | untested | The separate implementation branch will add executable PHP request-boundary coverage. |
-| Reject an unreadable upload before transport | untested | The separate implementation branch will add executable PHP request-boundary coverage. |

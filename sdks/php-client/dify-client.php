@@ -277,4 +277,45 @@ class KnowledgeBaseClient extends DifyClient {
     public function update_document_by_text(string $dataset_id, string $document_id, array $data) {
         return $this->send_request('POST', $this->knowledge_endpoint(['datasets', $dataset_id, 'documents', $document_id, 'update-by-text']), $data);
     }
+
+    /** Import binary documents with multipart configuration. */
+    public function create_document_by_file(string $dataset_id, array $file, array $data = []) {
+        return $this->send_knowledge_file('POST', $this->knowledge_endpoint(['datasets', $dataset_id, 'document', 'create-by-file']), $file, $data);
+    }
+
+    /** Send settings plus an optional file; close only the stream opened here. */
+    protected function send_knowledge_file($method, $endpoint, ?array $file, array $data) {
+        $multipart = [[
+            'name' => 'data',
+            'contents' => \GuzzleHttp\Utils::jsonEncode($data === [] ? new stdClass() : $data),
+        ]];
+        $stream = null;
+        try {
+            if ($file !== null) {
+                if (!isset($file['tmp_name'], $file['name'])) {
+                    throw new InvalidArgumentException('file must contain tmp_name and name');
+                }
+                $stream = \GuzzleHttp\Psr7\Utils::tryFopen($file['tmp_name'], 'rb');
+                $part = [
+                    'name' => 'file',
+                    'contents' => $stream,
+                    'filename' => $file['name'],
+                ];
+                if (isset($file['type'])) {
+                    $part['headers'] = ['Content-Type' => $file['type']];
+                }
+                $multipart[] = $part;
+            }
+            $body = new \GuzzleHttp\Psr7\MultipartStream($multipart);
+            return $this->client->request($method, $endpoint, [
+                'headers' => ['Content-Type' => 'multipart/form-data; boundary=' . $body->getBoundary()],
+                'body' => $body,
+                'timeout' => $this->request_timeout,
+            ]);
+        } finally {
+            if (is_resource($stream)) {
+                fclose($stream);
+            }
+        }
+    }
 }
