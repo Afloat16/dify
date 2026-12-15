@@ -368,4 +368,9 @@ class KnowledgeBaseClient extends DifyClient {
     public function update_segment(string $dataset_id, string $document_id, string $segment_id, array $data) {
         return $this->send_request('POST', $this->knowledge_endpoint(['datasets', $dataset_id, 'documents', $document_id, 'segments', $segment_id]), $data);
     }
+
+    /** Remove an obsolete indexed chunk. */
+    public function delete_segment(string $dataset_id, string $document_id, string $segment_id) {
+        return $this->send_request('DELETE', $this->knowledge_endpoint(['datasets', $dataset_id, 'documents', $document_id, 'segments', $segment_id]));
+    }
 }

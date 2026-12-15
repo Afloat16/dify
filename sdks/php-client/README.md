@@ -201,6 +201,7 @@ An empty top-level request map becomes `{}`; nested arrays keep their array type
 | `list_segments($datasetId, $documentId, $options = [])` | Page indexed chunks with multiple status filters. |
 | `get_segment($datasetId, $documentId, $segmentId)` | Read an individual indexed chunk. |
 | `update_segment($datasetId, $documentId, $segmentId, $data)` | Edit chunk content or change chunk availability. |
+| `delete_segment($datasetId, $documentId, $segmentId)` | Remove an obsolete indexed chunk. |
 
 Responses are not decoded or reshaped by the SDK. Inspect `getStatusCode()`, response
 headers and `getBody()` directly. Guzzle exceptions retain the service's error response;
