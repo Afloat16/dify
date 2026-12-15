@@ -198,6 +198,7 @@ An empty top-level request map becomes `{}`; nested arrays keep their array type
 | `get_document_indexing_status($datasetId, $batch)` | Track asynchronous document indexing batches. |
 | `update_document_status($datasetId, $action, $documentIds)` | Enable disable archive or unarchive document batches. |
 | `create_segments($datasetId, $documentId, $data)` | Add indexed chunks and QA answers to a document. |
+| `list_segments($datasetId, $documentId, $options = [])` | Page indexed chunks with multiple status filters. |
 
 Responses are not decoded or reshaped by the SDK. Inspect `getStatusCode()`, response
 headers and `getBody()` directly. Guzzle exceptions retain the service's error response;

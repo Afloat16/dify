@@ -353,4 +353,9 @@ class KnowledgeBaseClient extends DifyClient {
     public function create_segments(string $dataset_id, string $document_id, array $data) {
         return $this->send_request('POST', $this->knowledge_endpoint(['datasets', $dataset_id, 'documents', $document_id, 'segments']), $data);
     }
+
+    /** Page indexed chunks with multiple status filters. */
+    public function list_segments(string $dataset_id, string $document_id, array $options = []) {
+        return $this->send_request('GET', $this->knowledge_endpoint(['datasets', $dataset_id, 'documents', $document_id, 'segments']), null, $options);
+    }
 }
