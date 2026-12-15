@@ -195,6 +195,7 @@ An empty top-level request map becomes `{}`; nested arrays keep their array type
 | `list_documents($datasetId, $options = [])` | Page and filter a knowledge base document inventory. |
 | `get_document($datasetId, $documentId, $options = [])` | Read document details with metadata projections. |
 | `delete_document($datasetId, $documentId)` | Remove a document and surface archived-document refusal. |
+| `get_document_indexing_status($datasetId, $batch)` | Track asynchronous document indexing batches. |
 
 Responses are not decoded or reshaped by the SDK. Inspect `getStatusCode()`, response
 headers and `getBody()` directly. Guzzle exceptions retain the service's error response;
@@ -255,6 +256,18 @@ caller's file. Settings may be omitted when the service can use the knowledge-ba
 To replace a file document, call `update_document_by_file($datasetId, $documentId, $file, $settings)`.
 To change its processing settings without replacing the source file, pass `null` as the file.
 This uses the current document `PATCH` operation, rather than a deprecated update alias.
+
+### Inspect indexing progress
+
+```php
+$progress = json_decode((string) $knowledge->get_document_indexing_status($datasetId, $batch)->getBody(), true);
+foreach ($progress['data'] as $document) {
+    echo $document['indexing_status'];
+}
+```
+
+Each call reads one snapshot. The application decides when to poll again and when to stop;
+per-document failures remain available in the response.
 
 ## License
 

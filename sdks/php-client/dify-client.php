@@ -338,4 +338,9 @@ class KnowledgeBaseClient extends DifyClient {
     public function delete_document(string $dataset_id, string $document_id) {
         return $this->send_request('DELETE', $this->knowledge_endpoint(['datasets', $dataset_id, 'documents', $document_id]));
     }
+
+    /** Track asynchronous document indexing batches. */
+    public function get_document_indexing_status(string $dataset_id, string $batch) {
+        return $this->send_request('GET', $this->knowledge_endpoint(['datasets', $dataset_id, 'documents', $batch, 'indexing-status']));
+    }
 }
