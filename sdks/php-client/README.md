@@ -152,6 +152,43 @@ For compatibility, this argument retains its legacy PHP name `$first_id`, but th
 conversation-list request sends the API's `last_id` field. Message history through
 `get_conversation_messages()` continues to send `first_id`.
 
+## Knowledge bases
+
+Use `KnowledgeBaseClient` with a **Knowledge API key** from the workspace's Knowledge
+API access settings. An app API key is not interchangeable with this key. The client
+uses the existing classic Knowledge Service API and returns Guzzle responses, matching
+the other PHP clients.
+
+```php
+$knowledge = new KnowledgeBaseClient($knowledgeApiKey);
+
+// Optional self-hosted API directory and request timeout in seconds (default: 30).
+$knowledge = new KnowledgeBaseClient($knowledgeApiKey, 'https://dify.example.com/dify/v1', 60.0);
+
+$page = json_decode((string) $knowledge->list_datasets([
+    'page' => 1,
+    'limit' => 20,
+    'keyword' => 'Support',
+    'tag_ids' => [$firstTagId, $secondTagId],
+])->getBody(), true);
+```
+
+Query options use the Service API's snake_case names. List filters are encoded as repeated
+query keys; `null` options are omitted, while `false`, zero and empty strings are retained.
+Request bodies use associative PHP arrays with the fields documented by the Service API.
+An empty top-level request map becomes `{}`; nested arrays keep their array type.
+
+### Available operations
+
+| Method | Purpose |
+| --- | --- |
+| `list_datasets($options = [])` | List and filter knowledge bases. |
+
+Responses are not decoded or reshaped by the SDK. Inspect `getStatusCode()`, response
+headers and `getBody()` directly. Guzzle exceptions retain the service's error response;
+the client does not retry calls or automatically request the next page. A caller can
+advance `page` after inspecting `has_more` in a list response.
+
 ## License
 
 This SDK is released under the MIT License.
@@ -168,3 +205,12 @@ php tests/streaming_test.php
 ```
 
 The regressions use Guzzle's mock transport and do not contact an API or model provider.
+
+Run the knowledge-client request regressions with:
+
+```sh
+for test in tests/knowledge_*_test.php; do php "$test" || exit 1; done
+```
+
+These tests retain the real Guzzle request construction and middleware. Only the HTTP
+transport is replaced; no knowledge service or model provider is contacted.

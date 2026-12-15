@@ -205,3 +205,41 @@ class WorkflowClient extends DifyClient{
     }
 
 }
+
+
+/**
+ * Service API client for classic knowledge bases, using a knowledge API key.
+ * Returns Guzzle responses and preserves Guzzle exceptions, as the app clients do.
+ */
+class KnowledgeBaseClient extends DifyClient {
+    protected $request_timeout;
+
+    public function __construct($api_key, $base_url = null, float $timeout = 30.0) {
+        if ($timeout <= 0 || !is_finite($timeout)) {
+            throw new InvalidArgumentException('timeout must be a positive finite number');
+        }
+        parent::__construct($api_key, $base_url);
+        $this->request_timeout = $timeout;
+    }
+
+    protected function knowledge_endpoint(array $segments) {
+        return implode('/', array_map('rawurlencode', $segments));
+    }
+
+    protected function send_request($method, $endpoint, $data = null, $params = null, $stream = false) {
+        return $this->client->request($method, $endpoint, [
+            'json' => $data === [] ? new stdClass() : $data,
+            // The API reads repeated keys, not PHP's tag_ids[0] or status[0] notation.
+            'query' => $params === null ? null : \GuzzleHttp\Psr7\Query::build(array_filter($params, function ($value) {
+                return $value !== null;
+            })),
+            'stream' => $stream,
+            'timeout' => $this->request_timeout,
+        ]);
+    }
+
+    /** List and filter knowledge bases. */
+    public function list_datasets(array $options = []) {
+        return $this->send_request('GET', $this->knowledge_endpoint(['datasets']), null, $options);
+    }
+}

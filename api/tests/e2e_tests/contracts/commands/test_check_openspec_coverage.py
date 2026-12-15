@@ -118,6 +118,45 @@ def test_web_tests_reference_scenarios_with_a_line_comment(tmp_path: Path) -> No
     assert coverage.check(notes_repo(tmp_path, web_test=web_test)).errors == []
 
 
+def test_php_sdk_tests_reference_scenarios_above_named_functions(tmp_path: Path) -> None:
+    repo = notes_repo(tmp_path)
+    write(
+        repo,
+        "sdks/php-client/tests/notes_test.php",
+        """
+            <?php
+            // spec: notes/save-succeeds
+            function test_saves_a_note() {}
+
+            // spec: notes/save-is-refused-too-long
+            function test_refuses_a_long_note() {}
+        """,
+    )
+
+    result = coverage.check(repo)
+
+    assert result.errors == []
+    assert len(result.references) == 2
+
+
+def test_php_sdk_reference_to_a_removed_scenario_fails(tmp_path: Path) -> None:
+    repo = notes_repo(tmp_path, python_test=BOTH_SCENARIOS_TESTED)
+    write(
+        repo,
+        "sdks/php-client/tests/notes_test.php",
+        """
+            <?php
+            // spec: notes/removed-scenario
+            function test_saves_a_note() {}
+        """,
+    )
+
+    result = coverage.check(repo)
+
+    assert len(result.errors) == 1
+    assert "removed-scenario" in result.errors[0]
+
+
 def test_gherkin_features_reference_scenarios_with_a_hash_comment(tmp_path: Path) -> None:
     repo = notes_repo(tmp_path)
     write(
