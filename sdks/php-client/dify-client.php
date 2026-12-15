@@ -333,4 +333,9 @@ class KnowledgeBaseClient extends DifyClient {
     public function get_document(string $dataset_id, string $document_id, array $options = []) {
         return $this->send_request('GET', $this->knowledge_endpoint(['datasets', $dataset_id, 'documents', $document_id]), null, $options);
     }
+
+    /** Remove a document and surface archived-document refusal. */
+    public function delete_document(string $dataset_id, string $document_id) {
+        return $this->send_request('DELETE', $this->knowledge_endpoint(['datasets', $dataset_id, 'documents', $document_id]));
+    }
 }

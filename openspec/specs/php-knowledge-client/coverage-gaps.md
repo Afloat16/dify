@@ -2,7 +2,6 @@
 
 | Scenario | Status | Note |
 | --- | --- | --- |
-| Delete a document or inspect its refusal | untested | The separate implementation branch will add executable PHP request-boundary coverage. |
 | Read asynchronous indexing progress | untested | The separate implementation branch will add executable PHP request-boundary coverage. |
 | Change the status of several documents | untested | The separate implementation branch will add executable PHP request-boundary coverage. |
 | Create document chunks with QA and attachment values | untested | The separate implementation branch will add executable PHP request-boundary coverage. |
