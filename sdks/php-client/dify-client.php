@@ -348,4 +348,9 @@ class KnowledgeBaseClient extends DifyClient {
     public function update_document_status(string $dataset_id, string $action, array $document_ids) {
         return $this->send_request('PATCH', $this->knowledge_endpoint(['datasets', $dataset_id, 'documents', 'status', $action]), ['document_ids' => array_values($document_ids)]);
     }
+
+    /** Add indexed chunks and QA answers to a document. */
+    public function create_segments(string $dataset_id, string $document_id, array $data) {
+        return $this->send_request('POST', $this->knowledge_endpoint(['datasets', $dataset_id, 'documents', $document_id, 'segments']), $data);
+    }
 }
