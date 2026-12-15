@@ -189,6 +189,7 @@ An empty top-level request map becomes `{}`; nested arrays keep their array type
 | `delete_dataset($datasetId)` | Delete a knowledge base and accept empty success responses. |
 | `retrieve($datasetId, $data)` | Retrieve relevant indexed chunks. |
 | `create_document_by_text($datasetId, $data)` | Import text documents with chunking settings. |
+| `update_document_by_text($datasetId, $documentId, $data)` | Replace or rename existing text documents. |
 
 Responses are not decoded or reshaped by the SDK. Inspect `getStatusCode()`, response
 headers and `getBody()` directly. Guzzle exceptions retain the service's error response;

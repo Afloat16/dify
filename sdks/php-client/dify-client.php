@@ -272,4 +272,9 @@ class KnowledgeBaseClient extends DifyClient {
     public function create_document_by_text(string $dataset_id, array $data) {
         return $this->send_request('POST', $this->knowledge_endpoint(['datasets', $dataset_id, 'document', 'create-by-text']), $data);
     }
+
+    /** Replace or rename existing text documents. */
+    public function update_document_by_text(string $dataset_id, string $document_id, array $data) {
+        return $this->send_request('POST', $this->knowledge_endpoint(['datasets', $dataset_id, 'documents', $document_id, 'update-by-text']), $data);
+    }
 }
