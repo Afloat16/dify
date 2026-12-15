@@ -242,4 +242,9 @@ class KnowledgeBaseClient extends DifyClient {
     public function list_datasets(array $options = []) {
         return $this->send_request('GET', $this->knowledge_endpoint(['datasets']), null, $options);
     }
+
+    /** Create a knowledge base with indexing settings. */
+    public function create_dataset(array $data) {
+        return $this->send_request('POST', $this->knowledge_endpoint(['datasets']), $data);
+    }
 }
