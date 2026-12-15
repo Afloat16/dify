@@ -328,4 +328,9 @@ class KnowledgeBaseClient extends DifyClient {
     public function list_documents(string $dataset_id, array $options = []) {
         return $this->send_request('GET', $this->knowledge_endpoint(['datasets', $dataset_id, 'documents']), null, $options);
     }
+
+    /** Read document details with metadata projections. */
+    public function get_document(string $dataset_id, string $document_id, array $options = []) {
+        return $this->send_request('GET', $this->knowledge_endpoint(['datasets', $dataset_id, 'documents', $document_id]), null, $options);
+    }
 }
