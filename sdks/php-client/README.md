@@ -192,6 +192,7 @@ An empty top-level request map becomes `{}`; nested arrays keep their array type
 | `update_document_by_text($datasetId, $documentId, $data)` | Replace or rename existing text documents. |
 | `create_document_by_file($datasetId, $file, $data = [])` | Import binary documents with multipart configuration. |
 | `update_document_by_file($datasetId, $documentId, $file = null, $data = [])` | Replace file documents or reprocess their settings. |
+| `list_documents($datasetId, $options = [])` | Page and filter a knowledge base document inventory. |
 
 Responses are not decoded or reshaped by the SDK. Inspect `getStatusCode()`, response
 headers and `getBody()` directly. Guzzle exceptions retain the service's error response;

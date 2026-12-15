@@ -323,4 +323,9 @@ class KnowledgeBaseClient extends DifyClient {
     public function update_document_by_file(string $dataset_id, string $document_id, ?array $file = null, array $data = []) {
         return $this->send_knowledge_file('PATCH', $this->knowledge_endpoint(['datasets', $dataset_id, 'documents', $document_id]), $file, $data);
     }
+
+    /** Page and filter a knowledge base document inventory. */
+    public function list_documents(string $dataset_id, array $options = []) {
+        return $this->send_request('GET', $this->knowledge_endpoint(['datasets', $dataset_id, 'documents']), null, $options);
+    }
 }
