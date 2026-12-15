@@ -2,7 +2,6 @@
 
 | Scenario | Status | Note |
 | --- | --- | --- |
-| Update only supplied knowledge-base settings | untested | The separate implementation branch will add executable PHP request-boundary coverage. |
 | Delete a knowledge base | untested | The separate implementation branch will add executable PHP request-boundary coverage. |
 | Retrieve with per-request ranking and attachment settings | untested | The separate implementation branch will add executable PHP request-boundary coverage. |
 | Create a text document | untested | The separate implementation branch will add executable PHP request-boundary coverage. |
@@ -19,6 +18,5 @@
 | Read a chunk with its document form | untested | The separate implementation branch will add executable PHP request-boundary coverage. |
 | Edit or disable an existing chunk | untested | The separate implementation branch will add executable PHP request-boundary coverage. |
 | Delete an obsolete chunk | untested | The separate implementation branch will add executable PHP request-boundary coverage. |
-| Keep JSON objects distinct from nested lists | untested | The separate implementation branch will add executable PHP request-boundary coverage. |
 | Release upload files after a refused request | untested | The separate implementation branch will add executable PHP request-boundary coverage. |
 | Reject an unreadable upload before transport | untested | The separate implementation branch will add executable PHP request-boundary coverage. |

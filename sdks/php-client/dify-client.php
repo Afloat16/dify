@@ -252,4 +252,9 @@ class KnowledgeBaseClient extends DifyClient {
     public function get_dataset(string $dataset_id) {
         return $this->send_request('GET', $this->knowledge_endpoint(['datasets', $dataset_id]));
     }
+
+    /** Update knowledge-base settings without overwriting omitted fields. */
+    public function update_dataset(string $dataset_id, array $data) {
+        return $this->send_request('PATCH', $this->knowledge_endpoint(['datasets', $dataset_id]), $data);
+    }
 }
