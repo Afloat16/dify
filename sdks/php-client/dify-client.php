@@ -247,4 +247,9 @@ class KnowledgeBaseClient extends DifyClient {
     public function create_dataset(array $data) {
         return $this->send_request('POST', $this->knowledge_endpoint(['datasets']), $data);
     }
+
+    /** Read knowledge-base configuration. */
+    public function get_dataset(string $dataset_id) {
+        return $this->send_request('GET', $this->knowledge_endpoint(['datasets', $dataset_id]));
+    }
 }

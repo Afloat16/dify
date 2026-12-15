@@ -2,7 +2,6 @@
 
 | Scenario | Status | Note |
 | --- | --- | --- |
-| Read an individual knowledge base | untested | The separate implementation branch will add executable PHP request-boundary coverage. |
 | Update only supplied knowledge-base settings | untested | The separate implementation branch will add executable PHP request-boundary coverage. |
 | Delete a knowledge base | untested | The separate implementation branch will add executable PHP request-boundary coverage. |
 | Retrieve with per-request ranking and attachment settings | untested | The separate implementation branch will add executable PHP request-boundary coverage. |
