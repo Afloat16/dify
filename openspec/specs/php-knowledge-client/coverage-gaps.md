@@ -2,7 +2,6 @@
 
 | Scenario | Status | Note |
 | --- | --- | --- |
-| Update a file document with an optional replacement | untested | The separate implementation branch will add executable PHP request-boundary coverage. |
 | Page through filtered documents | untested | The separate implementation branch will add executable PHP request-boundary coverage. |
 | Read document details with a metadata projection | untested | The separate implementation branch will add executable PHP request-boundary coverage. |
 | Delete a document or inspect its refusal | untested | The separate implementation branch will add executable PHP request-boundary coverage. |

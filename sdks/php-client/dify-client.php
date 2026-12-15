@@ -318,4 +318,9 @@ class KnowledgeBaseClient extends DifyClient {
             }
         }
     }
+
+    /** Replace file documents or reprocess their settings. */
+    public function update_document_by_file(string $dataset_id, string $document_id, ?array $file = null, array $data = []) {
+        return $this->send_knowledge_file('PATCH', $this->knowledge_endpoint(['datasets', $dataset_id, 'documents', $document_id]), $file, $data);
+    }
 }

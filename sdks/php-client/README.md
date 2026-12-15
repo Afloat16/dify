@@ -191,6 +191,7 @@ An empty top-level request map becomes `{}`; nested arrays keep their array type
 | `create_document_by_text($datasetId, $data)` | Import text documents with chunking settings. |
 | `update_document_by_text($datasetId, $documentId, $data)` | Replace or rename existing text documents. |
 | `create_document_by_file($datasetId, $file, $data = [])` | Import binary documents with multipart configuration. |
+| `update_document_by_file($datasetId, $documentId, $file = null, $data = [])` | Replace file documents or reprocess their settings. |
 
 Responses are not decoded or reshaped by the SDK. Inspect `getStatusCode()`, response
 headers and `getBody()` directly. Guzzle exceptions retain the service's error response;
@@ -247,6 +248,10 @@ Pass a single upload descriptor with `tmp_name` and `name`, as in `$_FILES['file
 The SDK reads the file in binary mode, sends its settings as JSON inside multipart form
 data, and closes the stream it opens on both success and failure. It does not delete the
 caller's file. Settings may be omitted when the service can use the knowledge-base defaults.
+
+To replace a file document, call `update_document_by_file($datasetId, $documentId, $file, $settings)`.
+To change its processing settings without replacing the source file, pass `null` as the file.
+This uses the current document `PATCH` operation, rather than a deprecated update alias.
 
 ## License
 
