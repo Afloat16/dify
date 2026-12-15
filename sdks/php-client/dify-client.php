@@ -257,4 +257,9 @@ class KnowledgeBaseClient extends DifyClient {
     public function update_dataset(string $dataset_id, array $data) {
         return $this->send_request('PATCH', $this->knowledge_endpoint(['datasets', $dataset_id]), $data);
     }
+
+    /** Delete a knowledge base and accept empty success responses. */
+    public function delete_dataset(string $dataset_id) {
+        return $this->send_request('DELETE', $this->knowledge_endpoint(['datasets', $dataset_id]));
+    }
 }

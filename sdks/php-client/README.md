@@ -186,6 +186,7 @@ An empty top-level request map becomes `{}`; nested arrays keep their array type
 | `create_dataset($data)` | Create a knowledge base with indexing settings. |
 | `get_dataset($datasetId)` | Read knowledge-base configuration. |
 | `update_dataset($datasetId, $data)` | Update knowledge-base settings without overwriting omitted fields. |
+| `delete_dataset($datasetId)` | Delete a knowledge base and accept empty success responses. |
 
 Responses are not decoded or reshaped by the SDK. Inspect `getStatusCode()`, response
 headers and `getBody()` directly. Guzzle exceptions retain the service's error response;

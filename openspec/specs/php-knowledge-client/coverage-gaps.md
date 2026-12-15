@@ -2,7 +2,6 @@
 
 | Scenario | Status | Note |
 | --- | --- | --- |
-| Delete a knowledge base | untested | The separate implementation branch will add executable PHP request-boundary coverage. |
 | Retrieve with per-request ranking and attachment settings | untested | The separate implementation branch will add executable PHP request-boundary coverage. |
 | Create a text document | untested | The separate implementation branch will add executable PHP request-boundary coverage. |
 | Update text or rename without inventing an indexing batch | untested | The separate implementation branch will add executable PHP request-boundary coverage. |
