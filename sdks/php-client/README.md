@@ -200,6 +200,7 @@ An empty top-level request map becomes `{}`; nested arrays keep their array type
 | `create_segments($datasetId, $documentId, $data)` | Add indexed chunks and QA answers to a document. |
 | `list_segments($datasetId, $documentId, $options = [])` | Page indexed chunks with multiple status filters. |
 | `get_segment($datasetId, $documentId, $segmentId)` | Read an individual indexed chunk. |
+| `update_segment($datasetId, $documentId, $segmentId, $data)` | Edit chunk content or change chunk availability. |
 
 Responses are not decoded or reshaped by the SDK. Inspect `getStatusCode()`, response
 headers and `getBody()` directly. Guzzle exceptions retain the service's error response;
@@ -276,6 +277,24 @@ per-document failures remain available in the response.
 `update_document_status($datasetId, $action, $documentIds)` accepts `enable`, `disable`,
 `archive`, or `un_archive`. It sends the document IDs as one batch and leaves eligibility
 and authorization checks to the service.
+
+### Maintain indexed chunks
+
+```php
+$response = $knowledge->create_segments($datasetId, $documentId, [
+    'segments' => [['content' => 'Our warranty lasts two years.', 'keywords' => ['warranty']]],
+]);
+$response = $knowledge->list_segments($datasetId, $documentId, [
+    'page' => 1,
+    'status' => ['completed', 'error'],
+]);
+$response = $knowledge->update_segment($datasetId, $documentId, $segmentId, [
+    'segment' => ['enabled' => false],
+]);
+```
+
+Chunk updates retain the API's nested `segment` object. Disabling a chunk is a separate
+update from editing its content; the service validates allowed combinations.
 
 ## License
 

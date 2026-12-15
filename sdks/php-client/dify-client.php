@@ -363,4 +363,9 @@ class KnowledgeBaseClient extends DifyClient {
     public function get_segment(string $dataset_id, string $document_id, string $segment_id) {
         return $this->send_request('GET', $this->knowledge_endpoint(['datasets', $dataset_id, 'documents', $document_id, 'segments', $segment_id]));
     }
+
+    /** Edit chunk content or change chunk availability. */
+    public function update_segment(string $dataset_id, string $document_id, string $segment_id, array $data) {
+        return $this->send_request('POST', $this->knowledge_endpoint(['datasets', $dataset_id, 'documents', $document_id, 'segments', $segment_id]), $data);
+    }
 }
