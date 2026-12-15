@@ -187,11 +187,28 @@ An empty top-level request map becomes `{}`; nested arrays keep their array type
 | `get_dataset($datasetId)` | Read knowledge-base configuration. |
 | `update_dataset($datasetId, $data)` | Update knowledge-base settings without overwriting omitted fields. |
 | `delete_dataset($datasetId)` | Delete a knowledge base and accept empty success responses. |
+| `retrieve($datasetId, $data)` | Retrieve relevant indexed chunks. |
 
 Responses are not decoded or reshaped by the SDK. Inspect `getStatusCode()`, response
 headers and `getBody()` directly. Guzzle exceptions retain the service's error response;
 the client does not retry calls or automatically request the next page. A caller can
 advance `page` after inspecting `has_more` in a list response.
+
+### Create and query a knowledge base
+
+```php
+$dataset = json_decode((string) $knowledge->create_dataset([
+    'name' => 'Support handbook',
+    'indexing_technique' => 'economy',
+])->getBody(), true);
+$datasetId = $dataset['id'];
+
+// After adding and indexing documents:
+$results = json_decode((string) $knowledge->retrieve($datasetId, [
+    'query' => 'What is the warranty?',
+    'retrieval_model' => ['search_method' => 'keyword_search', 'top_k' => 3],
+])->getBody(), true);
+```
 
 ## License
 

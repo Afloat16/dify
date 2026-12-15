@@ -262,4 +262,9 @@ class KnowledgeBaseClient extends DifyClient {
     public function delete_dataset(string $dataset_id) {
         return $this->send_request('DELETE', $this->knowledge_endpoint(['datasets', $dataset_id]));
     }
+
+    /** Retrieve relevant indexed chunks. */
+    public function retrieve(string $dataset_id, array $data) {
+        return $this->send_request('POST', $this->knowledge_endpoint(['datasets', $dataset_id, 'retrieve']), $data);
+    }
 }
