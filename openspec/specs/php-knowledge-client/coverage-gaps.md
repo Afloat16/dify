@@ -2,6 +2,5 @@
 
 | Scenario | Status | Note |
 | --- | --- | --- |
-| Read a chunk with its document form | untested | The separate implementation branch will add executable PHP request-boundary coverage. |
 | Edit or disable an existing chunk | untested | The separate implementation branch will add executable PHP request-boundary coverage. |
 | Delete an obsolete chunk | untested | The separate implementation branch will add executable PHP request-boundary coverage. |

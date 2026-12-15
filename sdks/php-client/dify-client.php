@@ -358,4 +358,9 @@ class KnowledgeBaseClient extends DifyClient {
     public function list_segments(string $dataset_id, string $document_id, array $options = []) {
         return $this->send_request('GET', $this->knowledge_endpoint(['datasets', $dataset_id, 'documents', $document_id, 'segments']), null, $options);
     }
+
+    /** Read an individual indexed chunk. */
+    public function get_segment(string $dataset_id, string $document_id, string $segment_id) {
+        return $this->send_request('GET', $this->knowledge_endpoint(['datasets', $dataset_id, 'documents', $document_id, 'segments', $segment_id]));
+    }
 }
